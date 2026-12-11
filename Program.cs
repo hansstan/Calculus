@@ -83,6 +83,18 @@ app.MapPost("/api/reverse-session-result", async (ReverseSessionResultRequest re
     return Results.Ok(new { at = timestamp, name, action = "1x1 Reverse", details = summary });
 });
 
+app.MapPost("/api/rational-session-result", async (RationalSessionResultRequest request) =>
+{
+    var name = CleanName(request.Name);
+    if (name.Length == 0 || request.Seconds is < 60 or > 1800 || request.Correct < 0 || request.Incorrect < 0)
+        return Results.BadRequest(new { error = "Ungültige Rundendaten." });
+    var timestamp = DateTimeOffset.Now;
+    var logTimestamp = timestamp.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss");
+    var summary = $"Zeit {FormatTime(request.Seconds)} richtig {request.Correct} / falsch {request.Incorrect}";
+    await File.AppendAllTextAsync(UserFile(name, ".log"), $"{logTimestamp} <Rationale Zahlen multiplizieren und dividieren> {summary}{Environment.NewLine}");
+    return Results.Ok(new { at = timestamp, name, action = "Rationale Zahlen multiplizieren und dividieren", details = summary });
+});
+
 app.MapDelete("/api/history/{name}", async (string name) =>
 {
     name = CleanName(name);
@@ -198,6 +210,7 @@ record ResultRequest(string Name, int Limit, int Seconds, int Correct, int Incor
 record PrimeResultRequest(string Name, int Number, int Maximum, int[] Factors);
 record PrimeSessionResultRequest(string Name, int Maximum, int Seconds, int Correct, int Incorrect);
 record ReverseSessionResultRequest(string Name, int Seconds, int Correct, int Incorrect);
+record RationalSessionResultRequest(string Name, int Seconds, int Correct, int Incorrect);
 record RunRecord(DateTimeOffset At, int Limit, int Seconds, int Correct, int Incorrect, string? Name = null);
 record UserStanding(string Name, int Attempts, RunRecord Best);
 record ActivityRecord(DateTimeOffset At, string Name, string Action, string Details, double? CorrectPerMinute, double? IncorrectPerMinute);

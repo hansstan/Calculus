@@ -292,6 +292,11 @@ function checkRationalAnswer(event){
   rationalAnswerPending=true;$('rational-answer').disabled=true;$('rational-check').disabled=true;
   rationalAnswerTimeout=setTimeout(()=>{rationalAnswerPending=false;rationalAnswerTimeout=null;if(rationalActive)showRationalExercise();},650);
 }
+function toggleRationalSign(){
+  const input=$('rational-answer'),value=input.value.trim();
+  input.value=value.startsWith('-')?value.slice(1):value.startsWith('+')?`-${value.slice(1)}`:`-${value}`;
+  input.focus();
+}
 function cancelRationalSession(){
   if(rationalTimerId){clearInterval(rationalTimerId);rationalTimerId=null;}
   if(rationalAnswerTimeout){clearTimeout(rationalAnswerTimeout);rationalAnswerTimeout=null;}
@@ -321,4 +326,5 @@ function startRationalSession(){
   rationalTimerId=setInterval(()=>{rationalRemaining--;updateRationalClock();if(rationalRemaining<=0)finishRationalSession();},1000);
 }
 $('rational-answer-form').addEventListener('submit',checkRationalAnswer);
+$('rational-sign').addEventListener('click',toggleRationalSign);
 $('rational-start').addEventListener('click',startRationalSession);

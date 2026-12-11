@@ -31,13 +31,13 @@
         <div class="rational-game-top"><span class="live-pill"><i></i> RATIONALE ZAHLEN</span><div id="rational-timer" class="timer">2:00</div></div>
         <div id="rational-level" class="rational-level">Stufe 1 · Ganze Zahlen</div>
         <form id="rational-answer-form" class="rational-answer-form">
-          <div class="rational-equation"><span id="rational-left">(+88)</span><i id="rational-operator">·</i><span id="rational-right">(+7)</span><b>=</b><input id="rational-answer" type="text" inputmode="decimal" autocomplete="off" aria-label="Ergebnis als Zahl oder Bruch"></div>
+          <div class="rational-equation"><span id="rational-left">(+88)</span><i id="rational-operator">·</i><span id="rational-right">(+7)</span><b>=</b><div class="rational-input-wrap"><input id="rational-answer" type="text" inputmode="text" autocomplete="off" aria-label="Ergebnis als Zahl oder Bruch"><button id="rational-sign" class="rational-sign" type="button" aria-label="Vorzeichen wechseln" title="Minuszeichen einfügen oder entfernen">±</button></div></div>
           <button id="rational-check" class="check-button">Prüfen <span>↵</span></button>
         </form>
         <div id="rational-round-results" class="rational-round-results hidden"><span>✅ <b id="rational-final-correct">0</b> richtig</span><span>💭 <b id="rational-final-incorrect">0</b> falsch</span></div>
         <p id="rational-feedback" class="rational-feedback" aria-live="polite">Vorzeichen beachten: gleiche Vorzeichen ergeben ein positives Ergebnis.</p>
         <div class="rational-score-line"><span>✅ <b id="rational-correct">0</b> richtig</span><span>💭 <b id="rational-incorrect">0</b> falsch</span></div>
-        <aside class="rational-tip"><b>Tipp:</b> Bei der Division kannst du mit dem Kehrwert multiplizieren. Bruchergebnisse kannst du gekürzt oder ungekürzt eingeben, zum Beispiel <code>-2/3</code>.</aside>
+        <aside class="rational-tip"><b>Tipp:</b> Tippe <b>±</b>, um ein Minuszeichen einzufügen oder zu entfernen. Bei der Division kannst du mit dem Kehrwert multiplizieren. Bruchergebnisse kannst du gekürzt oder ungekürzt eingeben, zum Beispiel <code>-2/3</code>.</aside>
       </div>
     </section>
 

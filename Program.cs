@@ -21,16 +21,28 @@ app.MapPost("/api/user", async (UserRequest request) =>
 app.MapPost("/api/result", async (ResultRequest request) =>
 {
     var name = CleanName(request.Name);
-    if (name.Length == 0 || request.Limit is not (10 or 20) || request.Seconds < 1 || request.Correct < 0 || request.Incorrect < 0)
+    if (name.Length == 0 || request.Limit is not (10 or 20) || request.Mode is not (null or "10" or "20" or "squares" or "mixed") || request.Seconds < 1 || request.Correct < 0 || request.Incorrect < 0)
         return Results.BadRequest(new { error = "Ungültige Ergebnisdaten." });
-    var entry = new RunRecord(DateTimeOffset.Now, request.Limit, request.Seconds, request.Correct, request.Incorrect, name);
+    var entry = new RunRecord(DateTimeOffset.Now, request.Limit, request.Seconds, request.Correct, request.Incorrect, name, request.Mode);
     var historyPath = UserFile(name, "-History.log");
     var userPath = UserFile(name, ".log");
     var json = JsonSerializer.Serialize(entry);
     await File.AppendAllTextAsync(historyPath, json + Environment.NewLine);
     var timestamp = entry.At.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss");
-    var size = request.Limit == 10 ? "Einmaleins 1-10" : "Einmaleins 1-20";
-    await File.AppendAllTextAsync(userPath, $"{timestamp} <{size}> Zeit {FormatTime(request.Seconds)} richtig {request.Correct} / falsch {request.Incorrect}{Environment.NewLine}");
+    var modeDescription = request.Mode switch
+    {
+        "squares" => "Quadratzahlen bis 20",
+        "mixed" => "Faktor bis 10 und 20",
+        _ => request.Limit == 10 ? "Einmaleins 1-10" : "Einmaleins 1-20"
+    };
+    var action = request.Mode switch
+    {
+        "squares" => "Einmaleins Quadratzahlen bis 20",
+        "mixed" => "Einmaleins Faktor bis 10 und 20",
+        _ => modeDescription
+    };
+    var details = request.Mode is "squares" or "mixed" ? $"Aufgabentyp {modeDescription} · " : string.Empty;
+    await File.AppendAllTextAsync(userPath, $"{timestamp} <{action}> {details}Zeit {FormatTime(request.Seconds)} richtig {request.Correct} / falsch {request.Incorrect}{Environment.NewLine}");
     var records = await ReadRecords(name);
     var best = records.OrderByDescending(x => x.Correct).ThenBy(x => x.Incorrect).FirstOrDefault();
     return Results.Ok(new { current = entry, best, history = records.OrderByDescending(x => x.At).Take(20) });
@@ -206,11 +218,11 @@ async Task<List<RunRecord>> ReadRecords(string name)
 string FormatTime(int seconds) => $"{seconds / 60}:{seconds % 60:00}";
 
 record UserRequest(string Name);
-record ResultRequest(string Name, int Limit, int Seconds, int Correct, int Incorrect);
+record ResultRequest(string Name, int Limit, int Seconds, int Correct, int Incorrect, string? Mode = null);
 record PrimeResultRequest(string Name, int Number, int Maximum, int[] Factors);
 record PrimeSessionResultRequest(string Name, int Maximum, int Seconds, int Correct, int Incorrect);
 record ReverseSessionResultRequest(string Name, int Seconds, int Correct, int Incorrect);
 record RationalSessionResultRequest(string Name, int Seconds, int Correct, int Incorrect);
-record RunRecord(DateTimeOffset At, int Limit, int Seconds, int Correct, int Incorrect, string? Name = null);
+record RunRecord(DateTimeOffset At, int Limit, int Seconds, int Correct, int Incorrect, string? Name = null, string? Mode = null);
 record UserStanding(string Name, int Attempts, RunRecord Best);
 record ActivityRecord(DateTimeOffset At, string Name, string Action, string Details, double? CorrectPerMinute, double? IncorrectPerMinute);

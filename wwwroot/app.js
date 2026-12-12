@@ -68,7 +68,7 @@ $('overview-back-home').addEventListener('click',showHome);
 $('back-home').addEventListener('click',showHome); $('result-home').addEventListener('click',showHome); $('again-button').addEventListener('click',startGame);
 function nextQuestion(){
   const smallFactors=[2,3,4,5,6,7,8,9],mixedSmallFactors=[...smallFactors,10],highFactors=[11,12,13,14,15,16,17,18,19,20],largeFactors=[...smallFactors,...highFactors];
-  if(multiplicationMode==='squares'){a=largeFactors[Math.floor(Math.random()*largeFactors.length)];b=a;}
+  if(multiplicationMode==='squares'){a=highFactors[Math.floor(Math.random()*highFactors.length)];b=a;}
   else if(multiplicationMode==='mixed'){a=mixedSmallFactors[Math.floor(Math.random()*mixedSmallFactors.length)];b=highFactors[Math.floor(Math.random()*highFactors.length)];if(Math.random()<0.5)[a,b]=[b,a];}
   else{const allowedFactors=limit===10?smallFactors:largeFactors;a=allowedFactors[Math.floor(Math.random()*allowedFactors.length)];b=allowedFactors[Math.floor(Math.random()*allowedFactors.length)];}
   $('factor-a').textContent=a;$('factor-b').textContent=b;$('answer').value='';$('question-number').textContent=correct+incorrect+1;$('answer').focus();
